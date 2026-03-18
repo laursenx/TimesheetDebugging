@@ -7,33 +7,33 @@ namespace TimesheetApproval.Tests;
 public class ReportingServiceTests
 {
     [Fact]
-    public void Fakturerbar_rapport_skal_ekskludere_interne_projekter()
+    public void Billable_report_should_exclude_internal_projects()
     {
         var service = new ReportingService(new InMemoryTimeEntryRepository());
 
         var result = service.GetApprovedBillableHoursForMonth(2026, 5);
 
-        // Godkendte fakturerbare timer i maj: Entry4(10) + Entry5(10) + Entry6(20) = 40
+        // Approved billable hours in May: Entry4(10) + Entry5(10) + Entry6(20) = 40
         Assert.Equal(40m, result);
     }
 
     [Fact]
-    public void Ugentlig_overtid_skal_beregnes_fra_samlet_ugetimer()
+    public void Weekly_overtime_should_be_calculated_from_total_hours()
     {
         var service = new ReportingService(new InMemoryTimeEntryRepository());
 
-        // Bo's timer i ISO uge 19: 10 + 10 + 20 = 40. Overtid = 40 - 37 = 3
+        // Bo in ISO week 19: 10 + 10 + 20 = 40. Overtime = 40 - 37 = 3
         var overtime = service.GetOvertimeHours(SeedData.Ids.EmployeeBo, 2026, 19);
 
         Assert.Equal(3m, overtime);
     }
 
     [Fact]
-    public void Ingen_overtid_naar_timer_er_under_37()
+    public void No_overtime_when_hours_are_under_37()
     {
         var service = new ReportingService(new InMemoryTimeEntryRepository());
 
-        // Anna i uge 18: 7.5 + 8 + 4 = 19.5 timer, ingen overtid
+        // Anna in week 18: 7.5 + 8 + 4 = 19.5 hours, no overtime
         var overtime = service.GetOvertimeHours(SeedData.Ids.EmployeeAnna, 2026, 18);
 
         Assert.Equal(0m, overtime);

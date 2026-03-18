@@ -6,7 +6,7 @@ namespace TimesheetApproval.Tests;
 public class WeekCalculatorTests
 {
     [Fact]
-    public void Datoer_paa_tvaers_af_maanedsskifte_skal_vaere_i_samme_arbejdsuge()
+    public void Dates_across_month_boundary_should_be_in_same_week()
     {
         var calculator = new WeekCalculator();
 
@@ -17,7 +17,7 @@ public class WeekCalculatorTests
     }
 
     [Fact]
-    public void ISO_ugenummer_skal_beregnes_korrekt_for_kendte_datoer()
+    public void ISO_week_number_should_be_correct_for_known_dates()
     {
         var calculator = new WeekCalculator();
 

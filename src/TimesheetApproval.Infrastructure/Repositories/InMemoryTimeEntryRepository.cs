@@ -10,7 +10,10 @@ public class InMemoryTimeEntryRepository : ITimeEntryRepository
     private readonly List<TimeEntry> _entries;
     private readonly List<Project> _projects;
 
-    public InMemoryTimeEntryRepository(IEnumerable<TimeEntry>? entries = null, IEnumerable<Project>? projects = null)
+    public InMemoryTimeEntryRepository(
+        IEnumerable<TimeEntry>? entries = null,
+        IEnumerable<Project>? projects = null
+    )
     {
         _entries = entries?.ToList() ?? SeedData.TimeEntries().ToList();
         _projects = projects?.ToList() ?? SeedData.Projects().ToList();
@@ -31,15 +34,21 @@ public class InMemoryTimeEntryRepository : ITimeEntryRepository
 
     public TimeEntry? GetById(Guid id) => _entries.SingleOrDefault(x => x.Id == id);
 
-    public IReadOnlyCollection<TimeEntry> GetEntriesForEmployee(Guid employeeId)
-        => _entries.Where(x => x.EmployeeId == employeeId).ToList();
+    public IReadOnlyCollection<TimeEntry> GetEntriesForEmployee(Guid employeeId) =>
+        _entries.Where(x => x.EmployeeId == employeeId).ToList();
 
-    public IReadOnlyCollection<TimeEntry> GetEntriesForEmployeeAndWeek(Guid employeeId, int year, int weekNumber)
+    public IReadOnlyCollection<TimeEntry> GetEntriesForEmployeeAndWeek(
+        Guid employeeId,
+        int year,
+        int weekNumber
+    )
     {
         return _entries
-            .Where(x => x.EmployeeId == employeeId
+            .Where(x =>
+                x.EmployeeId == employeeId
                 && ISOWeek.GetWeekOfYear(x.WorkDate.ToDateTime(TimeOnly.MinValue)) == weekNumber
-                && x.WorkDate.Year == year)
+                && x.WorkDate.Year == year
+            )
             .ToList();
     }
 
@@ -48,10 +57,12 @@ public class InMemoryTimeEntryRepository : ITimeEntryRepository
         var billableProjectIds = _projects.Where(p => p.IsBillable).Select(p => p.Id).ToHashSet();
 
         return _entries
-            .Where(x => x.Status == TimeEntryStatus.Approved
+            .Where(x =>
+                x.Status == TimeEntryStatus.Approved
                 && x.WorkDate.Year == year
                 && x.WorkDate.Month == month
-                && billableProjectIds.Contains(x.ProjectId))
+                && billableProjectIds.Contains(x.ProjectId)
+            )
             .ToList();
     }
 }

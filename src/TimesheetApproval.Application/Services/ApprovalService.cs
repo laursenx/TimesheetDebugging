@@ -15,14 +15,18 @@ public class ApprovalService
 
     public WeeklyTimesheet ApproveWeek(Guid employeeId, int year, int weekNumber)
     {
-        var entries = _timeEntryRepository.GetEntriesForEmployeeAndWeek(employeeId, year, weekNumber);
+        var entries = _timeEntryRepository.GetEntriesForEmployeeAndWeek(
+            employeeId,
+            year,
+            weekNumber
+        );
 
         var timesheet = new WeeklyTimesheet
         {
             EmployeeId = employeeId,
             Year = year,
             WeekNumber = weekNumber,
-            TotalHours = entries.Sum(e => e.Hours)
+            TotalHours = entries.Sum(e => e.Hours),
         };
 
         foreach (var entry in entries)

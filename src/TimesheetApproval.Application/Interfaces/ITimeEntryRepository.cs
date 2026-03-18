@@ -8,6 +8,10 @@ public interface ITimeEntryRepository
     void Update(TimeEntry entry);
     TimeEntry? GetById(Guid id);
     IReadOnlyCollection<TimeEntry> GetEntriesForEmployee(Guid employeeId);
-    IReadOnlyCollection<TimeEntry> GetEntriesForEmployeeAndWeek(Guid employeeId, int year, int weekNumber);
+    IReadOnlyCollection<TimeEntry> GetEntriesForEmployeeAndWeek(
+        Guid employeeId,
+        int year,
+        int weekNumber
+    );
     IReadOnlyCollection<TimeEntry> GetApprovedBillableEntries(int year, int month);
 }

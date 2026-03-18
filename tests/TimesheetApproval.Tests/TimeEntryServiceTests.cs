@@ -7,12 +7,13 @@ namespace TimesheetApproval.Tests;
 public class TimeEntryServiceTests
 {
     [Fact]
-    public void Inaktiv_medarbejder_maa_ikke_oprette_tidsregistrering()
+    public void Inactive_employee_should_not_be_able_to_create_entry()
     {
         var service = new TimeEntryService(
             new InMemoryEmployeeRepository(),
             new InMemoryProjectRepository(),
-            new InMemoryTimeEntryRepository());
+            new InMemoryTimeEntryRepository()
+        );
 
         Assert.ThrowsAny<Exception>(() =>
             service.Create(
@@ -20,28 +21,32 @@ public class TimeEntryServiceTests
                 SeedData.Ids.ProjectClientA,
                 new DateOnly(2026, 5, 7),
                 7.5m,
-                "Implementation"));
+                "Implementation"
+            )
+        );
     }
 
     [Fact]
-    public void Godkendt_registrering_maa_ikke_aendres()
+    public void Approved_entry_should_not_be_editable()
     {
         var repository = new InMemoryTimeEntryRepository();
         var service = new TimeEntryService(
             new InMemoryEmployeeRepository(),
             new InMemoryProjectRepository(),
-            repository);
+            repository
+        );
 
         Assert.ThrowsAny<Exception>(() => service.UpdateHours(SeedData.Ids.Entry4, 8m));
     }
 
     [Fact]
-    public void Negative_timer_afvises()
+    public void Negative_hours_should_be_rejected()
     {
         var service = new TimeEntryService(
             new InMemoryEmployeeRepository(),
             new InMemoryProjectRepository(),
-            new InMemoryTimeEntryRepository());
+            new InMemoryTimeEntryRepository()
+        );
 
         Assert.ThrowsAny<Exception>(() =>
             service.Create(
@@ -49,16 +54,19 @@ public class TimeEntryServiceTests
                 SeedData.Ids.ProjectClientA,
                 new DateOnly(2026, 5, 7),
                 -1m,
-                "Ugyldig"));
+                "Invalid"
+            )
+        );
     }
 
     [Fact]
-    public void Timer_over_24_afvises()
+    public void Hours_over_24_should_be_rejected()
     {
         var service = new TimeEntryService(
             new InMemoryEmployeeRepository(),
             new InMemoryProjectRepository(),
-            new InMemoryTimeEntryRepository());
+            new InMemoryTimeEntryRepository()
+        );
 
         Assert.ThrowsAny<Exception>(() =>
             service.Create(
@@ -66,23 +74,27 @@ public class TimeEntryServiceTests
                 SeedData.Ids.ProjectClientA,
                 new DateOnly(2026, 5, 7),
                 25m,
-                "For mange timer"));
+                "Too many hours"
+            )
+        );
     }
 
     [Fact]
-    public void Aktiv_medarbejder_kan_oprette_tidsregistrering()
+    public void Active_employee_can_create_entry()
     {
         var service = new TimeEntryService(
             new InMemoryEmployeeRepository(),
             new InMemoryProjectRepository(),
-            new InMemoryTimeEntryRepository());
+            new InMemoryTimeEntryRepository()
+        );
 
         var entry = service.Create(
             SeedData.Ids.EmployeeAnna,
             SeedData.Ids.ProjectClientA,
             new DateOnly(2026, 5, 7),
             7.5m,
-            "Ny opgave");
+            "New task"
+        );
 
         Assert.Equal(7.5m, entry.Hours);
     }

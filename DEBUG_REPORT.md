@@ -23,8 +23,8 @@ Dates near month changes end up in the wrong week. April 30 and May 1 are put in
 Replaced the formula with `ISOWeek.GetWeekOfYear()` which is the built-in .NET method for ISO 8601 week numbers.
 
 ### Test
-- `Datoer_paa_tvaers_af_maanedsskifte_skal_vaere_i_samme_arbejdsuge` - checks that April 30 and May 1 give the same week number.
-- `ISO_ugenummer_skal_beregnes_korrekt_for_kendte_datoer` - checks that known dates return the right ISO week (18 and 19).
+- `Dates_across_month_boundary_should_be_in_same_week` - checks that April 30 and May 1 give the same week number.
+- `ISO_week_number_should_be_correct_for_known_dates` - checks that known dates return the right ISO week (18 and 19).
 
 ---
 
@@ -44,8 +44,8 @@ Two problems in the `Create()` method:
 Added `var project = ` so it compiles, and added `if (!employee.IsActive) throw ...` right after fetching the employee.
 
 ### Test
-- `Inaktiv_medarbejder_maa_ikke_oprette_tidsregistrering` - tries to create an entry as Clara (inactive) and expects it to fail.
-- `Aktiv_medarbejder_kan_oprette_tidsregistrering` - makes sure active employees can still create entries normally.
+- `Inactive_employee_should_not_be_able_to_create_entry` - tries to create an entry as Clara (inactive) and expects it to fail.
+- `Active_employee_can_create_entry` - makes sure active employees can still create entries normally.
 
 ---
 
@@ -61,7 +61,7 @@ You can change the hours on an entry that has already been approved. Entry4 in t
 Added a check at the top of `UpdateHours()`: if the status is `Approved`, throw an exception. I put it before the other checks so it's the first thing that runs.
 
 ### Test
-- `Godkendt_registrering_maa_ikke_aendres` - calls `UpdateHours()` on Entry4 (which is approved) and expects an exception.
+- `Approved_entry_should_not_be_editable` - calls `UpdateHours()` on Entry4 (which is approved) and expects an exception.
 
 ---
 
@@ -79,7 +79,7 @@ This would mess up everything - payroll, overtime, billing - all based on entry 
 Changed `entries.Count` to `entries.Sum(e => e.Hours)`.
 
 ### Test
-- `Godkendelse_af_uge_skal_summere_timer_ikke_antal_registreringer` - approves Anna's week 18 and checks the total is 19.5.
+- `Approving_a_week_should_sum_hours_not_count_entries` - approves Anna's week 18 and checks the total is 19.5.
 
 ---
 
@@ -95,7 +95,7 @@ You can approve a week that has no entries in it. The business rules say you sho
 Changed `<` to `<=` so zero is also rejected.
 
 ### Test
-- `Tom_uge_maa_ikke_godkendes` - tries to approve week 99 (no entries exist for it) and expects an exception.
+- `Empty_week_should_not_be_approvable` - tries to approve week 99 (no entries exist for it) and expects an exception.
 
 ---
 
@@ -113,7 +113,7 @@ The repository already has a `_projects` list with `IsBillable` on it, it's just
 Before filtering entries I grab all billable project IDs into a `HashSet`, then I only include entries where the project ID is in that set.
 
 ### Test
-- `Fakturerbar_rapport_skal_ekskludere_interne_projekter` - checks that approved billable hours in May = 40 (10 + 10 + 20), without the 4 internal hours.
+- `Billable_report_should_exclude_internal_projects` - checks that approved billable hours in May = 40 (10 + 10 + 20), without the 4 internal hours.
 
 ---
 
@@ -131,7 +131,7 @@ For Anna in week 18: Entry1 (Apr 30) gets pseudo-week 5, Entry2 (May 1) gets pse
 Replaced the formula with `ISOWeek.GetWeekOfYear()` same as in FX-01.
 
 ### Test
-Covered by `Godkendelse_af_uge_skal_summere_timer_ikke_antal_registreringer` and `Ugentlig_overtid_skal_beregnes_fra_samlet_ugetimer` since both of those depend on the repository returning the right entries for a given week.
+Covered by `Approving_a_week_should_sum_hours_not_count_entries` and `Weekly_overtime_should_be_calculated_from_total_hours` since both of those depend on the repository returning the right entries for a given week.
 
 ---
 
@@ -157,8 +157,8 @@ Also, since a single entry can never be more than 24 hours (because of the valid
 Changed the logic to first sum all hours for the week and then do `Math.Max(0, total - 37)`. The `Math.Max` part just makes sure it doesn't go below 0 when someone works less than 37 hours.
 
 ### Test
-- `Ugentlig_overtid_skal_beregnes_fra_samlet_ugetimer` - Bo in week 19 should have 3 hours overtime (40 - 37).
-- `Ingen_overtid_naar_timer_er_under_37` - Anna in week 18 (19.5 hours) should have 0 overtime.
+- `Weekly_overtime_should_be_calculated_from_total_hours` - Bo in week 19 should have 3 hours overtime (40 - 37).
+- `No_overtime_when_hours_are_under_37` - Anna in week 18 (19.5 hours) should have 0 overtime.
 
 ---
 
@@ -173,4 +173,4 @@ I also found 4 tests that had wrong expected values:
 | `Weekly_overtime` | `weekNumber = 1` | `weekNumber = 19` | Same pseudo-week problem. Bo's entries are in ISO week 19 |
 | `Approved_billable_hours_for_may_should_be_42` | expected `42` | removed | Was marked as intentionally wrong in the code and was a duplicate of the other billable test |
 
-I rewrote all the tests with Danish names and the correct values.
+All tests have been updated with the correct values.

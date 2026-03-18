@@ -13,19 +13,28 @@ public class TimeEntryService
     public TimeEntryService(
         IEmployeeRepository employeeRepository,
         IProjectRepository projectRepository,
-        ITimeEntryRepository timeEntryRepository)
+        ITimeEntryRepository timeEntryRepository
+    )
     {
         _employeeRepository = employeeRepository;
         _projectRepository = projectRepository;
         _timeEntryRepository = timeEntryRepository;
     }
 
-    public TimeEntry Create(Guid employeeId, Guid projectId, DateOnly workDate, decimal hours, string description)
+    public TimeEntry Create(
+        Guid employeeId,
+        Guid projectId,
+        DateOnly workDate,
+        decimal hours,
+        string description
+    )
     {
-        var employee = _employeeRepository.GetById(employeeId)
+        var employee =
+            _employeeRepository.GetById(employeeId)
             ?? throw new InvalidOperationException("Employee not found.");
 
-        var project = _projectRepository.GetById(projectId)
+        var project =
+            _projectRepository.GetById(projectId)
             ?? throw new InvalidOperationException("Project not found.");
 
         if (!employee.IsActive)
@@ -37,7 +46,7 @@ public class TimeEntryService
             ProjectId = projectId,
             WorkDate = workDate,
             Description = description,
-            Status = TimeEntryStatus.Submitted
+            Status = TimeEntryStatus.Submitted,
         };
 
         entry.UpdateHours(hours);
@@ -47,7 +56,8 @@ public class TimeEntryService
 
     public void UpdateHours(Guid entryId, decimal hours)
     {
-        var entry = _timeEntryRepository.GetById(entryId)
+        var entry =
+            _timeEntryRepository.GetById(entryId)
             ?? throw new InvalidOperationException("Time entry not found.");
 
         entry.UpdateHours(hours);

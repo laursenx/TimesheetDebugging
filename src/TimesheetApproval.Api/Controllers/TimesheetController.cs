@@ -11,9 +11,16 @@ public class TimesheetController : ControllerBase
     [HttpPost("entries")]
     public IActionResult CreateEntry(
         [FromServices] TimeEntryService service,
-        [FromBody] CreateTimeEntryRequest request)
+        [FromBody] CreateTimeEntryRequest request
+    )
     {
-        var entry = service.Create(request.EmployeeId, request.ProjectId, request.WorkDate, request.Hours, request.Description);
+        var entry = service.Create(
+            request.EmployeeId,
+            request.ProjectId,
+            request.WorkDate,
+            request.Hours,
+            request.Description
+        );
         return Ok(entry);
     }
 
@@ -21,7 +28,8 @@ public class TimesheetController : ControllerBase
     public IActionResult UpdateHours(
         [FromServices] TimeEntryService service,
         Guid entryId,
-        [FromBody] UpdateHoursRequest request)
+        [FromBody] UpdateHoursRequest request
+    )
     {
         service.UpdateHours(entryId, request.Hours);
         return NoContent();
@@ -32,7 +40,8 @@ public class TimesheetController : ControllerBase
         [FromServices] ApprovalService service,
         Guid employeeId,
         int year,
-        int weekNumber)
+        int weekNumber
+    )
     {
         return Ok(service.ApproveWeek(employeeId, year, weekNumber));
     }
@@ -41,7 +50,8 @@ public class TimesheetController : ControllerBase
     public IActionResult GetBillableHours(
         [FromServices] ReportingService service,
         int year,
-        int month)
+        int month
+    )
     {
         return Ok(service.GetApprovedBillableHoursForMonth(year, month));
     }
@@ -51,11 +61,19 @@ public class TimesheetController : ControllerBase
         [FromServices] ReportingService service,
         Guid employeeId,
         int year,
-        int weekNumber)
+        int weekNumber
+    )
     {
         return Ok(service.GetOvertimeHours(employeeId, year, weekNumber));
     }
 }
 
-public record CreateTimeEntryRequest(Guid EmployeeId, Guid ProjectId, DateOnly WorkDate, decimal Hours, string Description);
+public record CreateTimeEntryRequest(
+    Guid EmployeeId,
+    Guid ProjectId,
+    DateOnly WorkDate,
+    decimal Hours,
+    string Description
+);
+
 public record UpdateHoursRequest(decimal Hours);
